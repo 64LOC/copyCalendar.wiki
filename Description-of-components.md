@@ -36,41 +36,41 @@ Reminders for destination event can be set only by owner of the destination cale
 
 ## Step-by-step processing (dynamicTriggers)
 Here are the functions manipulating with triggers which manage next run of synchronization. There are two triggers to be set: _executing_ and _checking_.
-Executing trigger calls function `mainCopyCalendar` and there are three ways how it is planned. It is controlled with value of parameter when of function `checkAndScheduleNextTrigger`.
+Executing trigger calls function `mainCopyCalendar` and there are three ways how it is planned. It is controlled with value of parameter `when` of function `checkAndScheduleNextTrigger`.
 
 * `continueAfterDelay` ➭ synchronization of interval is in progress, start synchronization of next day in two minutes
 * `plusTwoHours` ➭ interval was completely successfully synchronized, start new job in two hours
 * `nextDay` ➭ an exception occurred - too many calls were done so have a rest and continue next day when the limits are fresh
 
-Checking trigger that performs function `checkAndScheduleNextTriggerAfterDelay` can be set manually or with function setCheckingTrigger. Every four hours is then performed check and eventual resurrection of executing trigger. This handles the situations when program was interrupted without setting trigger for next start of executing trigger.
+Checking trigger that performs function `checkAndScheduleNextTriggerAfterDelay` can be set manually or with function `setCheckingTrigger`. Every four hours is then performed check and eventual resurrection of executing trigger. This handles the situations when program was interrupted without setting trigger for next start of executing trigger.
 ## Censorship of events (eventCopyRules)
-Some of the events are not copied. For example it is useless to copy events which were created in destination calendar or the ones with response NO. These cases or rules are implemented as functions in eventCopyRules and can be relatively easily added. Wow - finally some good architecture approach found! :)
+Some of the events are not copied. For example it is useless to copy events which were created in destination calendar or the ones with response NO. These cases or rules are implemented as functions in `eventCopyRules` and can be relatively easily added. Wow - finally some good architecture approach found! :)
 ## Persistence layer (storageFilesOperations)
-Persistence layer is formed with Google Sheets file. Rows represent days of interval which is synchronized. Each date has a label “not started” or “finished” describing if the day was or was not synchronized. Attribute Attempts informs how many attempts of synchronization were performed for particular day. Files are deleted and replaced with new ones. It is necessary to enable Drive API to really delete the files after their lifetime. Otherwise Google Drive files does not delete but removes them just to bin.
+Persistence layer is formed with Google Sheets file. Rows represent days of interval which is synchronized. Each date has a label _not started_ or _finished_ describing if the day was or was not synchronized. Attribute `Attempts` informs how many attempts of synchronization were performed for particular day. Files are deleted and replaced with new ones. It is necessary to enable Drive API to really delete the files after their lifetime. Otherwise Google Drive files does not delete but removes them just to bin.
 ## Error handling
 The code is written to be able to heal itself after crash with new start. An email is sent containing information about catched exception to destination email. In case of not-catched exception an email is automatically generated and sent to source email address.
-Unfortunately GAS is not fully reliable environment. Sometimes an error happens without any cause and the same code will pass few hours later. Maybe some kind of weather dependency… :)
+Unfortunately GAS is not fully reliable environment. Sometimes an error happens without any obvious cause and the same code will pass few hours later. Maybe some kind of weather dependency… :)
 ## Destination account code 
-You have to deploy some code in context of destination account as well. You have to create web app - a service which will be called to set non-default reminders see Code.gs and eventActionsDestination.gs files.
+You have to deploy some code in context of destination account as well. You have to create web app - a service which will be called to set non-default reminders see _destinationPart - setReminder.gs_ file.
 ## Hard-coded hacks not to overlook
-My corporate account locale is Czech - so the error message I check is in Czech. Thus this string "Exception: V krátké době jste vytvořili nebo smazali příliš mnoho kalendářů nebo událostí. Zkuste to znovu později." should be replaced. Ask Google for help it should be something like "You have been creating or deleting too many calendars or calendar events in a short time. Please try again later.".
+My corporate account locale is Czech - so the error message I check is in Czech. Thus this string _Exception: V krátké době jste vytvořili nebo smazali příliš mnoho kalendářů nebo událostí. Zkuste to znovu později._ should be replaced. Ask Google for help it should be something like _You have been creating or deleting too many calendars or calendar events in a short time. Please try again later._.
 
 One user property is used. Probably you have to create it. And yes, google will annoy you with message about deprecated API `UserProperties.setProperty('copyCalendarDT_lastSuccesfulRun', currentDate);`
 I will change it when it stops working. :)
 
-Address of the web app on the destination side - web service, which is called to set non-default reminders. Function: copyNonDefaultReminders
+Address of the web app on the destination side - web service, which is called to set non-default reminders. Function: `copyNonDefaultReminders`
 
 ## Authorizations
-You have to set your accounts to be able to communicate. Source calendar must be able to fully access destination calendar. Otherwise you won’t be able create or change events. This can be simply done via browser: https://calendar.google.com/calendar/r/settings. Be sure to use Make changes and manage sharing option.
+You have to set your accounts to be able to communicate. Source calendar must be able to fully access destination calendar. Otherwise you won’t be able create or change events. This can be simply done via browser [here](https://calendar.google.com/calendar/r/settings). Be sure to use _Make changes and manage sharing option_.
 
 First you run the scripts - Google will ask you to grant privileges. For example to access Drive. Simply approve all - you can see in the source code, there is no harmful code. :)
 
 You have to deploy web app in context of destination account. Setting of the web app parameters should be:
 
-Execute the web app as: Me (youraccout@gmail.com)
+_Execute the web app as: Me (youraccout@gmail.com)_
 
-Who has access to the app: Anyone even anonymous
+_Who has access to the app: Anyone even anonymous_
 
 ## Warranty
-None :)
+None!
 
