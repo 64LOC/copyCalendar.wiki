@@ -27,6 +27,7 @@ Some attributes of destination event can not be cloned because there are not set
 
 ### Specialities:
 Guests are added just to description of an event. Otherwise you would add your colleagues to your private meetings. 
+
 Description has limited length. It can be shortened in some cases.
 
 Google stores just reminders which are different from default setting. Neither API returns any reminder in case of default setting.
@@ -34,14 +35,14 @@ Google stores just reminders which are different from default setting. Neither A
 Reminders for destination event can be set only by owner of the destination calendar. That's why function `copyNonDefaultReminders` calls service hosted within context of destination account.
 
 ## Step-by-step processing (dynamicTriggers)
-Here are the functions manipulating with triggers which manage next run of synchronization. There are two triggers to be set: executing and checking.
-Executing trigger calls function mainCopyCalendar and there are three ways how it is planned. It is controlled with value of parameter when of function checkAndScheduleNextTrigger.
+Here are the functions manipulating with triggers which manage next run of synchronization. There are two triggers to be set: _executing_ and _checking_.
+Executing trigger calls function `mainCopyCalendar` and there are three ways how it is planned. It is controlled with value of parameter when of function `checkAndScheduleNextTrigger`.
 
-* continueAfterDelay ➭ synchronization of interval is in progress, start synchronization of next day in two minutes
-* plusTwoHours ➭ interval was completely successfully synchronized, start new job in two hours
-* nextDay ➭ an exception occurred - too many calls were done so have a rest and continue next day when the limits are fresh
+* `continueAfterDelay` ➭ synchronization of interval is in progress, start synchronization of next day in two minutes
+* `plusTwoHours` ➭ interval was completely successfully synchronized, start new job in two hours
+* `nextDay` ➭ an exception occurred - too many calls were done so have a rest and continue next day when the limits are fresh
 
-Checking trigger that performs function checkAndScheduleNextTriggerAfterDelay can be set manually or with function setCheckingTrigger. Every four hours is then performed check and eventual resurrection of executing trigger. This handles the situations when program was interrupted without setting trigger for next start of executing trigger.
+Checking trigger that performs function `checkAndScheduleNextTriggerAfterDelay` can be set manually or with function setCheckingTrigger. Every four hours is then performed check and eventual resurrection of executing trigger. This handles the situations when program was interrupted without setting trigger for next start of executing trigger.
 ## Censorship of events (eventCopyRules)
 Some of the events are not copied. For example it is useless to copy events which were created in destination calendar or the ones with response NO. These cases or rules are implemented as functions in eventCopyRules and can be relatively easily added. Wow - finally some good architecture approach found! :)
 ## Persistence layer (storageFilesOperations)
