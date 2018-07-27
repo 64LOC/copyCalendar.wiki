@@ -10,8 +10,8 @@ Synchronizes events of processed day.
 If whole extent of interval is finished, plans next run after 2 hours. In other case continues in two minutes processing next day after the day which was just finished.
 
 Interval - only part of calendar is copied. Typically it is 2 days backward and 28 days forward. This can be set up with parameters (global variables). Events outside the interval are left untouched. It means -
-In history - synchronized events remain synchronized. 
-In future - events from source calendar will not be visible in destination calendar until the future days become part of synchronized interval
+* In history - synchronized events remain synchronized. 
+* In future - events from source calendar will not be visible in destination calendar until the future days become part of synchronized interval
 Program remembers the time of last successful synchronization to be able to synchronize time period which could be otherwise lost in case of troubles.
 ## Synchronization (eventActions)
 Everything is managed with simple table (journal) where row is formed with source event (the original) and destination event (the copy). Relationship is realized via adding an user tag synchSourceID to destination event. Its value is ID of source event so it is some kind of foreign key technique.
