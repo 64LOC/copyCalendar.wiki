@@ -12,9 +12,10 @@ If whole extent of interval is finished, plans next run after 2 hours. In other 
 Interval - only part of calendar is copied. Typically it is 2 days backward and 28 days forward. This can be set up with parameters (global variables). Events outside the interval are left untouched. It means -
 * In history - synchronized events remain synchronized. 
 * In future - events from source calendar will not be visible in destination calendar until the future days become part of synchronized interval
+
 Program remembers the time of last successful synchronization to be able to synchronize time period which could be otherwise lost in case of troubles.
 ## Synchronization (eventActions)
-Everything is managed with simple table (journal) where row is formed with source event (the original) and destination event (the copy). Relationship is realized via adding an user tag synchSourceID to destination event. Its value is ID of source event so it is some kind of foreign key technique.
+Everything is managed with simple table (journal) where row is formed with source event (the original) and destination event (the copy). Relationship is realized via adding an user tag `synchSourceID` to destination event. Its value is `ID` of source event so it is some kind of foreign key technique.
 
 After pairing three situations can happen
 
@@ -22,13 +23,15 @@ After pairing three situations can happen
 * only destination event exists ➭ destination event will be deleted because original event was deleted in source calendar
 * both source and destination event exist ➭ destination event will be updated if source event was updated in the meantime
 
-Some attributes of destination event can not be cloned because there are not setters for this attributes in API. For example the attribute color. What can be cloned is cloned with function copyEventToCalendar.
+Some attributes of destination event can not be cloned because there are not setters for this attributes in API. For example the attribute color. What can be cloned is cloned with function `copyEventToCalendar`.
 
 ### Specialities:
 Guests are added just to description of an event. Otherwise you would add your colleagues to your private meetings. 
-Description has limited length. It can be shortened in some cases. 
-Google stores just reminders which are different from default setting. Neither API returns any reminder in case of default setting. 
-Reminders for destination event can be set only by owner of the destination calendar. That's why function copyNonDefaultReminders calls service hosted within context of destination account.
+Description has limited length. It can be shortened in some cases.
+
+Google stores just reminders which are different from default setting. Neither API returns any reminder in case of default setting.
+
+Reminders for destination event can be set only by owner of the destination calendar. That's why function `copyNonDefaultReminders` calls service hosted within context of destination account.
 
 ## Step-by-step processing (dynamicTriggers)
 Here are the functions manipulating with triggers which manage next run of synchronization. There are two triggers to be set: executing and checking.
